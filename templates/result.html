@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% block title %}Analysis Results — NeuroScan AI{% endblock %}
+
+{% block content %}
+<section class="results-section">
+  <div class="container results-container">
+
+    {% if result.demo_mode %}
+    <div class="demo-banner">
+      <span>⚗</span>
+      <div>
+        <strong>Demo Mode</strong> — The model has not been fine-tuned on brain-tumour data.
+        Results below are illustrative only and carry <strong>no clinical validity</strong>.
+        To enable the deep-learning backend, install TensorFlow and supply trained weights
+        (<code>brain_tumor_model.weights.h5</code>).
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Top grid: image + gauge -->
+    <div class="top-grid">
+
+      <div class="result-card">
+        <div class="card-label">Uploaded Scan</div>
+        <div class="scan-wrap">
+          <img src="{{ url_for('uploaded_file', filename=filename) }}"
+               alt="Uploaded MRI scan" class="scan-img" />
+        </div>
+      </div>
+
+      <div class="result-card gauge-card">
+        <div class="card-label">Malignancy Probability</div>
+        <div class="gauge-wrap">
+          <canvas id="donut" width="220" height="220"></canvas>
+          <div class="gauge-center">
+            <span class="gauge-value">{{ result.malignant }}%</span>
+            <span class="gauge-sub">Malignant</span>
+          </div>
+        </div>
+        <span class="risk-badge risk-{{ result.risk }}">{{ result.risk_label }}</span>
+      </div>
+    </div>
+
+    <!-- Probability bars -->
+    <div class="result-card">
+      <div class="card-label">Probability Breakdown</div>
+      <div class="prob-row">
+        <span class="prob-label"><span class="dot dot-mal"></span>Malignant</span>
+        <div class="bar-track">
+          <div class="bar bar-mal" style="width: {{ result.malignant }}%"></div>
+        </div>
+        <span class="prob-pct mono">{{ result.malignant }}%</span>
+      </div>
+      <div class="prob-row">
+        <span class="prob-label"><span class="dot dot-ben"></span>Benign</span>
+        <div class="bar-track">
+          <div class="bar bar-ben" style="width: {{ result.benign }}%"></div>
+        </div>
+        <span class="prob-pct mono">{{ result.benign }}%</span>
+      </div>
+    </div>
+
+    <!-- Feature analysis -->
+    <div class="result-card">
+      <div class="card-label">Extracted Imaging Features</div>
+      <div class="feature-grid">
+        {% for name, value in result.features.items() %}
+        <div class="feature-item">
+          <span class="feature-name">{{ name }}</span>
+          <span class="feature-val mono">{{ value }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Recommendation -->
+    <div class="result-card rec-card border-{{ result.risk }}">
+      <div class="rec-header">
+        <span class="rec-icon">
+          {% if result.risk == 'high' %}⚠{% elif result.risk == 'moderate' %}⚡{% else %}✓{% endif %}
+        </span>
+        <h3>Clinical Recommendation</h3>
+      </div>
+      <p>{{ result.recommendation }}</p>
+    </div>
+
+    <!-- Disclaimer -->
+    <div class="result-card disclaimer-card">
+      <h4>⚠ Important Disclaimer</h4>
+      <p>
+        This tool is a <strong>research and educational prototype only</strong>. It is not
+        approved for clinical use, has not been validated on patient populations, and must
+        never be used as the sole or primary basis for any medical decision. Always consult
+        qualified medical professionals — radiologists, neurologists, and oncologists — for
+        diagnosis and treatment planning.
+      </p>
+    </div>
+
+    <div class="action-row">
+      <a href="/" class="primary-btn">Analyse Another Image</a>
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const malignant = {{ result.malignant }};
+  const benign    = {{ result.benign }};
+  const risk      = '{{ result.risk }}';
+
+  const palette = {
+    high:     '#ef5350',
+    moderate: '#ffa726',
+    low:      '#26a69a',
+  };
+
+  new Chart(document.getElementById('donut'), {
+    type: 'doughnut',
+    data: {
+      datasets: [{
+        data: [malignant, benign],
+        backgroundColor: [palette[risk], 'rgba(255,255,255,0.07)'],
+        borderWidth: 0,
+        hoverOffset: 4,
+      }],
+    },
+    options: {
+      cutout: '76%',
+      plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      animation: { animateRotate: true, duration: 1100 },
+    },
+  });
+}());
+</script>
+{% endblock %}

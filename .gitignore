@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+uploads/
+*.h5
+*.keras
+*.tflite
+.env
+venv/
+.venv/

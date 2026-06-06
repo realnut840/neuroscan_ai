@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}NeuroScan AI — Brain Tumor Malignancy Estimator{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-inner">
+    <h1 class="hero-title">
+      Brain Tumor<br>
+      <span class="gradient-text">Malignancy Estimator</span>
+    </h1>
+    <p class="hero-sub">
+      Upload an MRI scan and our AI model will estimate the likelihood of
+      malignancy vs. benign classification using deep learning feature analysis.
+    </p>
+  </div>
+</section>
+
+<section class="upload-section">
+  <div class="container">
+    <div class="row-center">
+
+      <!-- Upload Card -->
+      <div class="upload-card">
+        <form id="upload-form" action="/analyze" method="post" enctype="multipart/form-data">
+          <input type="file" id="file-input" name="file"
+                 accept=".png,.jpg,.jpeg,.tiff,.tif,.bmp,.gif,.webp" hidden />
+
+          <div class="drop-zone" id="drop-zone">
+            <!-- idle state -->
+            <div id="drop-idle">
+              <div class="upload-icon-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <h3>Drop MRI image here</h3>
+              <p>or <button type="button" class="text-btn" id="browse-btn">browse files</button></p>
+              <span class="file-types">PNG · JPG · TIFF · BMP · WEBP</span>
+            </div>
+
+            <!-- preview state -->
+            <div id="drop-preview" class="drop-preview hidden">
+              <img id="preview-img" src="" alt="Preview" />
+              <div class="preview-meta">
+                <span id="preview-name" class="mono"></span>
+                <button type="button" class="remove-btn" id="remove-btn">✕ Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="analyze-btn" id="analyze-btn" disabled>
+            <span id="btn-text">Analyse Tumor</span>
+            <span id="btn-loading" class="hidden">
+              <span class="spinner"></span> Analysing…
+            </span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Info Cards -->
+      <div class="info-list">
+        <div class="info-card">
+          <span class="info-icon">🧠</span>
+          <div>
+            <h4>Deep Learning Architecture</h4>
+            <p>EfficientNetB0 backbone with transfer learning from ImageNet features and a custom classification head.</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <span class="info-icon">📊</span>
+          <div>
+            <h4>Probabilistic Output</h4>
+            <p>Returns malignancy likelihood as a percentage alongside extracted imaging biomarkers.</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <span class="info-icon">⚕️</span>
+          <div>
+            <h4>Research Use Only</h4>
+            <p>Results are illustrative and must never replace a professional radiological or oncological diagnosis.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

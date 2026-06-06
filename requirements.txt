@@ -1,0 +1,9 @@
+Flask>=3.0.0
+Pillow>=10.0.0
+numpy>=1.24.0
+Werkzeug>=3.0.0
+gunicorn>=21.2.0
+
+# Optional — enables the EfficientNetB0 deep-learning backend.
+# Install with:  pip install tensorflow
+# tensorflow>=2.13.0
